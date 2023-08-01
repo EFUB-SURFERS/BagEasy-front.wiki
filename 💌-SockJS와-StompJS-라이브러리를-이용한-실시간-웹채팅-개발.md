@@ -1,15 +1,19 @@
-BagEasy 서비스에서 채팅기능 구현에 사용된 기술을 소개합니다.
+#  ✨ BagEasy 서비스에서 **채팅기능** 구현에 사용된 기술을 소개합니다 ✨
+<br/>
+<br/>
 
 # ✔️  개발 환경
 **SockJs**와 **StompJs** 라이브러리를 이용했습니다.
 
 - SockJS는 웹 브라우저와 웹 서버 간에 실시간 양방향 통신을 가능하게 하는 JavaScript 라이브러리입니다. SockJs는 웹 소켓(WebSocket)이 지원되지 않는 브라우저에서도 실시간 통신을 구현할 수 있도록 합니다.
 - StompJS는 웹 브라우저와 웹 서버 간에 실시간 메시징 프로토콜인 STOMP(Stomp Over WebSocket)를 사용하여 통신하는 JavaScript 라이브러리입니다. STOMP는 웹 소켓 위에서 동작하는 메시징 프로토콜로, 메시지 기반 통신을 간편하게 처리할 수 있도록 설계되었습니다.
+<br/>
 
 # ✔️ 웹소켓 통신 과정
 웹소켓 통신의 전반적인 과정은 다음과 같습니다. <br/>
 -> 클라이언트를 생성하고 서버에 웹소켓 연결을 요청합니다. 연결이 완료되면 클라이언트는 메세지를 수신할 주소를 구독하고, STOMP프로토콜을 통해 메세지를 교환합니다. <br/>
 <br/> 위 과정을 코드와 함께 구체적으로 살펴보겠습니다. 코드마다의 주석을 잘 참고해주세요.
+<br/>
 
 ## 1. 클라이언트 생성, 연결 및 구독
 ```javascript
@@ -45,6 +49,7 @@ export const disconnectClient = () => {
   stompClient.deactivate();
 };
 ```
+<br/>
 
 채팅방에 처음 접속 했을 때 위의 connectClient 함수를 호출하여 채팅을 위한 웹소켓 통신 환경을 구축합니다. <br/> 채팅방을 나가는 등의 이유로 언마운트가 될 때 disconnectClient 함수를 호출하여 웹소켓 통신을 종료합니다.
 ```javascript
@@ -57,8 +62,9 @@ useEffect(() => {
   }, []);
 
 ```
+<br/>
 
-추가로, 모바일에서 실행중이던 웹을 백그라운드로 내렸다가 다시 포그라운드로 불러왔을때 웹소켓 연결이 끊어지는 이슈를 아래와 같이 해결했습니다.
+추가로, 모바일에서 실행중이던 웹을 백그라운드로 내렸다가 다시 포그라운드로 불러왔을때 웹소켓 연결이 끊어지는 이슈를 아래와 같이 해결했습니다. <br/>
 ```javascript
  function handleVisibilityChange() {
     if (document.visibilityState === "visible") {
@@ -76,15 +82,16 @@ useEffect(() => {
   }, []);
 
 ```
+<br/>
 
 ## 2. 메세지 수신
+
 ```javascript
-//서버에서 메세지 받으면 실행하는 함수 onMessage (서버의 broadcast로 상대가 보낸 메세지 뿐만 아니라 자신이 보낸 메세지도 다시 한번 수신합니다.)
-const onMessage = (data, onNewMessage) => {
+ //서버에서 메세지 받으면 실행하는 함수 onMessage (서버의 broadcast로 상대가 보낸 메세지 뿐만 아니라 자신이 보낸 메세지도 다시 한번 수신합니다.)
+ const onMessage = (data, onNewMessage) => {
   if (data.body) {
     const newMessage = JSON.parse(data.body);
     const myNickname = localStorage.getItem("myNicknameForChat");
-
     if (newMessage.contentType === "talk") {
       //받은 메세지가 talk 타입이면 post요청을 보내 DB에 메세지를 저장합니다. (송수신인 둘다 post요청을 보내기에 메세지의 중복 저장은 백엔드에서 처리했습니다.)
       newMessage.callbackNickname = myNickname;
@@ -102,6 +109,7 @@ const onMessage = (data, onNewMessage) => {
   }
 };
 ```
+<br/>
 
 **리덕스**를 이용한 실시간 메세지 렌더링 & DB 저장을 위한 post 요청 함수
 ```javascript
@@ -139,8 +147,9 @@ export const saveMessage = async newMessage => {
 ```
 
 ## 3. 메세지 전송
-content에 텍스트 또는 이미지를 넣어 정해진 주소로 메세지를 전송합니다. 
+
 ```javascript
+//content에 텍스트 또는 이미지를 넣어 정해진 주소로 메세지를 전송합니다. 
 export const publishMessage = (roomId, isImage, message) => {
   if (!stompClient.connected) {
     return;
@@ -162,8 +171,10 @@ export const publishMessage = (roomId, isImage, message) => {
 
 ```
 
-추가로, 기존 이미지의 **용량 문제**로 전송이 어려워 전송이 불가한 이슈를 다음과 같이 해결했습니다.
-browser-image-compression 라이브러리를 이용하여 **이미지 파일을 1MB 이하의 크기로 압축한 뒤, BASE 64로 인코딩하여 전송**했습니다.
+<br/>
+추가로, 기존 이미지의 용량 문제로 전송이 어려워 전송이 불가한 이슈를 다음과 같이 해결했습니다. <br/>
+browser-image-compression 라이브러리를 이용하여 이미지 파일을 1MB 이하의 크기로 압축한 뒤, BASE 64로 인코딩하여 전송했습니다.
+
 ```javascript
   const sendImg = async () => {
     //이미지파일 1MB이하로 압축
