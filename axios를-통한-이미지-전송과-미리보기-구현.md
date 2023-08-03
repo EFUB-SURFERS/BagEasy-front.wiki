@@ -195,7 +195,7 @@ const saveImgFile = e => {
       ) : (
         <img src={emptyimage} />
       )}
-		</Images>
+</Images>
 ```
 
 <br>
