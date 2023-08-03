@@ -188,13 +188,13 @@ const saveImgFile = e => {
        onChange={saveImgFile}
        multiple
      />
-     **{imgFile.length > 0 ? (
+     {imgFile.length > 0 ? (
         imgFile.map((file, index) => (
             <img key={index} src={URL.createObjectURL(file)} />
         ))
       ) : (
         <img src={emptyimage} />
-      )}**
+      )}
 		</Images>
 ```
 
