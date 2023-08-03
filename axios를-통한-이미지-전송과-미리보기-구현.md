@@ -66,12 +66,12 @@ const [formData, setFormData] = useState({
 ```jsx
 // 이미지 업로드시 미리보기 데이터와 이미지 전송 데이터를 저장하는 코드
 
-const imgRef = useRef();**
+const imgRef = useRef();
 
 const saveImgFile = e => {
     const fileArr = imgRef.current.files; 
     const limitedFileArr = Array.from(fileArr).slice(0, 10);**  // 미리보기 개수 최대 10개로 제한
-    **setImgFile(prevImgFile => [...prevImgFile, ...limitedFileArr]); //미리보기 데이터
+    setImgFile(prevImgFile => [...prevImgFile, ...limitedFileArr]); //미리보기 데이터
     setFormData(prevData => ({ ...prevData, imgData: imgFile })); //이미지 전송 데이터
 };
 ```
